@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { apiError } from "@/lib/api-error";
-import { isDatabaseConfigured } from "@/lib/db/client";
+import { hasDatabaseUrl } from "@/lib/db/client";
 import { requireTeacher } from "@/lib/materials/auth";
 import { createMaterial, listMaterials } from "@/lib/materials/repository";
 import { isValidHttpsUrl, parseLocale } from "@/lib/materials/validation";
 
 export async function GET() {
   try {
-    if (!isDatabaseConfigured()) {
+    if (!hasDatabaseUrl()) {
       return NextResponse.json({ error: "Database not configured" }, { status: 503 });
     }
     await requireTeacher();
@@ -29,7 +29,7 @@ type CreatePayload = {
 
 export async function POST(request: Request) {
   try {
-    if (!isDatabaseConfigured()) {
+    if (!hasDatabaseUrl()) {
       return NextResponse.json({ error: "Database not configured" }, { status: 503 });
     }
     await requireTeacher();

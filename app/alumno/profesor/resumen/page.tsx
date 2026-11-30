@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { TeacherAnalyticsDashboard } from "@/components/student/teacher-analytics";
-import { isDatabaseConfigured } from "@/lib/db/client";
+import { hasDatabaseUrl } from "@/lib/db/client";
 import { getLocaleFromCookies } from "@/lib/locale-server";
 import { getStudentContent } from "@/lib/student-content";
 import { getTeacherAnalytics } from "@/lib/teacher/analytics";
@@ -22,7 +22,7 @@ export default async function TeacherAnalyticsPage() {
   const locale = await getLocaleFromCookies();
   const { teacher: copy } = getStudentContent(locale);
 
-  if (!isDatabaseConfigured()) {
+  if (!hasDatabaseUrl()) {
     return (
       <div>
         <h1 className="mt-6 text-3xl font-extrabold tracking-tight sm:text-4xl">

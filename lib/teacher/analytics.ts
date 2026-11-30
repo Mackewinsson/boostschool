@@ -1,4 +1,4 @@
-import { getDb } from "@/lib/db/client";
+import { getSql, toIso } from "@/lib/db/client";
 import type { CompletionStatus } from "@/lib/materials/types";
 import { partsInZone, wallTimeInZoneToUtc } from "@/lib/materials/schedule-time";
 
@@ -72,12 +72,6 @@ type CountDbRow = {
   homework_overdue: number;
 };
 
-function toIso(value: string | Date | null | undefined): string | null {
-  if (!value) return null;
-  if (value instanceof Date) return value.toISOString();
-  return value;
-}
-
 function addDaysCivil(year: number, month: number, day: number, delta: number) {
   const date = new Date(year, month - 1, day + delta);
   return {
@@ -124,7 +118,7 @@ export async function getTeacherAnalytics(
   now: Date = new Date(),
   timeZone: string = ANALYTICS_TIMEZONE,
 ): Promise<TeacherAnalytics> {
-  const sql = getDb();
+  const sql = getSql();
   const { weekStart, weekEnd, todayStart, todayEnd } = weekBounds(now, timeZone);
   const overdueFrom = new Date(now.getTime() - 28 * 24 * 60 * 60 * 1000);
   const weekStartIso = weekStart.toISOString();

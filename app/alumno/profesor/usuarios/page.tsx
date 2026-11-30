@@ -4,7 +4,7 @@ import { AdminButton } from "@/components/admin/admin-button";
 import { isAdminUser, requireAdminUser } from "@/lib/admin/auth";
 import { listStudents, listUsers } from "@/lib/auth/users";
 import type { UserRole } from "@/lib/auth/constants";
-import { isDatabaseConfigured } from "@/lib/db/client";
+import { hasDatabaseUrl } from "@/lib/db/client";
 import { getAuthContext } from "@/lib/materials/auth";
 import { getLocaleFromCookies } from "@/lib/locale-server";
 import { getStudentContent } from "@/lib/student-content";
@@ -40,7 +40,7 @@ export default async function TeacherUsersPage({ searchParams }: PageProps) {
   const { teacher: copy } = getStudentContent(locale);
   const params = await searchParams;
 
-  if (!isDatabaseConfigured()) {
+  if (!hasDatabaseUrl()) {
     return (
       <div>
         <h1 className="mt-6 text-3xl font-extrabold tracking-tight sm:text-4xl">

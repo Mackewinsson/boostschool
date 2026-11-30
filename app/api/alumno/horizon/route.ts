@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { apiError } from "@/lib/api-error";
-import { isDatabaseConfigured } from "@/lib/db/client";
+import { hasDatabaseUrl } from "@/lib/db/client";
 import { requireTeacher } from "@/lib/materials/auth";
 import { ensureHorizonForStudent } from "@/lib/materials/schedule-generate";
 
@@ -11,7 +11,7 @@ type EnsurePayload = {
 /** Fill missing weekly class shells for one student (read path stays side-effect free). */
 export async function POST(request: Request) {
   try {
-    if (!isDatabaseConfigured()) {
+    if (!hasDatabaseUrl()) {
       return NextResponse.json({ error: "Database not configured" }, { status: 503 });
     }
     await requireTeacher();

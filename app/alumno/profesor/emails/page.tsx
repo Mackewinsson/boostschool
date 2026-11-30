@@ -1,5 +1,5 @@
 import { AdminButton } from "@/components/admin/admin-button";
-import { isDatabaseConfigured } from "@/lib/db/client";
+import { hasDatabaseUrl } from "@/lib/db/client";
 import {
   getEmailTemplate,
   LEAD_MAGNET_WELCOME_TEMPLATE_ID,
@@ -9,7 +9,7 @@ import { updateEmailTemplateAction } from "./actions";
 export const dynamic = "force-dynamic";
 
 export default async function TeacherEmailsPage() {
-  if (!isDatabaseConfigured()) {
+  if (!hasDatabaseUrl()) {
     return (
       <div>
         <h1 className="mt-6 text-3xl font-extrabold tracking-tight sm:text-4xl">

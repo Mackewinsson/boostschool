@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { apiError } from "@/lib/api-error";
-import { isDatabaseConfigured } from "@/lib/db/client";
+import { hasDatabaseUrl } from "@/lib/db/client";
 import { requireTeacher } from "@/lib/materials/auth";
 import {
   listClassSchedules,
@@ -20,7 +20,7 @@ import { isValidHttpsUrl } from "@/lib/materials/validation";
 
 export async function GET() {
   try {
-    if (!isDatabaseConfigured()) {
+    if (!hasDatabaseUrl()) {
       return NextResponse.json({ error: "Database not configured" }, { status: 503 });
     }
     await requireTeacher();
@@ -90,7 +90,7 @@ function parseSlotList(body: UpsertPayload):
 
 export async function POST(request: Request) {
   try {
-    if (!isDatabaseConfigured()) {
+    if (!hasDatabaseUrl()) {
       return NextResponse.json({ error: "Database not configured" }, { status: 503 });
     }
     await requireTeacher();

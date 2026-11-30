@@ -1,4 +1,4 @@
-import { getDb } from "@/lib/db/client";
+import { getSql, toIso } from "@/lib/db/client";
 import { addMonths } from "@/lib/materials/class-calendar";
 import { partsInZone, wallTimeInZoneToUtc } from "@/lib/materials/schedule-time";
 import { ANALYTICS_TIMEZONE } from "@/lib/teacher/analytics";
@@ -20,12 +20,6 @@ type CalendarSessionDbRow = {
   student_id: string;
   student_name: string;
 };
-
-function toIso(value: string | Date | null | undefined): string | null {
-  if (!value) return null;
-  if (value instanceof Date) return value.toISOString();
-  return value;
-}
 
 export function studentShortLabel(name: string): string {
   const trimmed = name.trim();
@@ -60,7 +54,7 @@ export async function getTeacherCalendarSessions(
   now: Date = new Date(),
   timeZone: string = ANALYTICS_TIMEZONE,
 ): Promise<TeacherCalendarSession[]> {
-  const sql = getDb();
+  const sql = getSql();
   const { from, to } = teacherCalendarBounds(now, timeZone);
 
   const rows = (await sql`

@@ -1,5 +1,5 @@
 import type { Locale } from "@/lib/locale";
-import { getDb } from "@/lib/db/client";
+import { getSql } from "@/lib/db/client";
 import {
   assignMaterial,
   createMaterial,
@@ -85,7 +85,7 @@ async function materialExistsForOccurrence(
   schedule: StudentClassSchedule,
   scheduledAtIso: string,
 ): Promise<boolean> {
-  const sql = getDb();
+  const sql = getSql();
   const rows = (await sql`
     SELECT m.id
     FROM materials m
@@ -104,7 +104,7 @@ async function materialExistsForOccurrence(
 async function canceledOccurrenceTimes(
   studentUserId: string,
 ): Promise<Set<number>> {
-  const sql = getDb();
+  const sql = getSql();
   const rows = (await sql`
     SELECT m.scheduled_at
     FROM materials m
@@ -148,7 +148,7 @@ export async function realignFutureSessionsForSchedule(
     return 0;
   }
 
-  const sql = getDb();
+  const sql = getSql();
   // Only weekly shells for this schedule. Manual extras (schedule_id null),
   // pinned reschedules and canceled classes stay put.
   const future = (await sql`

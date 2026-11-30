@@ -6,7 +6,7 @@ import {
   resolveTemplateForLocale,
 } from "@/lib/crm/templates";
 import { upsertLead } from "@/lib/crm/leads";
-import { isDatabaseConfigured } from "@/lib/db/client";
+import { hasDatabaseUrl } from "@/lib/db/client";
 import { siteUrl } from "@/lib/site-config";
 import type { Locale } from "@/lib/locale";
 import { createLeadMagnetToken } from "./token";
@@ -70,7 +70,7 @@ async function resolveEmailContent(params: {
     download_url: params.downloadUrl,
   };
 
-  if (isDatabaseConfigured()) {
+  if (hasDatabaseUrl()) {
     try {
       const template = await getEmailTemplate(LEAD_MAGNET_WELCOME_TEMPLATE_ID);
       if (template) {
@@ -113,7 +113,7 @@ export async function subscribeLeadMagnet(params: {
 }): Promise<{ emailed: boolean; notified: boolean; persisted: boolean }> {
   let persisted = false;
 
-  if (isDatabaseConfigured()) {
+  if (hasDatabaseUrl()) {
     try {
       await upsertLead({
         name: params.name,

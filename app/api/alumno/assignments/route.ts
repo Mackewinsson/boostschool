@@ -1,6 +1,6 @@
 import { after, NextResponse } from "next/server";
 import { apiError } from "@/lib/api-error";
-import { isDatabaseConfigured } from "@/lib/db/client";
+import { hasDatabaseUrl } from "@/lib/db/client";
 import { notifyMaterialAssigned } from "@/lib/mail/assignment-notify";
 import { requireTeacher } from "@/lib/materials/auth";
 import {
@@ -13,7 +13,7 @@ import type { CompletionStatus } from "@/lib/materials/types";
 
 export async function GET(request: Request) {
   try {
-    if (!isDatabaseConfigured()) {
+    if (!hasDatabaseUrl()) {
       return NextResponse.json({ error: "Database not configured" }, { status: 503 });
     }
     await requireTeacher();
@@ -32,7 +32,7 @@ type AssignmentPayload = {
 
 export async function POST(request: Request) {
   try {
-    if (!isDatabaseConfigured()) {
+    if (!hasDatabaseUrl()) {
       return NextResponse.json({ error: "Database not configured" }, { status: 503 });
     }
     await requireTeacher();
@@ -56,7 +56,7 @@ export async function POST(request: Request) {
 
 export async function DELETE(request: Request) {
   try {
-    if (!isDatabaseConfigured()) {
+    if (!hasDatabaseUrl()) {
       return NextResponse.json({ error: "Database not configured" }, { status: 503 });
     }
     await requireTeacher();
@@ -86,7 +86,7 @@ type StatusPayload = {
 
 export async function PATCH(request: Request) {
   try {
-    if (!isDatabaseConfigured()) {
+    if (!hasDatabaseUrl()) {
       return NextResponse.json({ error: "Database not configured" }, { status: 503 });
     }
     await requireTeacher();

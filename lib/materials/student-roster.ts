@@ -1,4 +1,4 @@
-import { getDb } from "@/lib/db/client";
+import { getSql } from "@/lib/db/client";
 import { formatTimeLocal, parseWeeklySlotsJson, weeklySlotsOf, type WeeklySlot } from "./schedule-slots";
 
 export type StudentRosterRow = {
@@ -27,7 +27,7 @@ type RosterDbRow = {
 
 /** Active students with linked parent emails and weekly class slots (for teacher roster). */
 export async function listStudentRoster(): Promise<StudentRosterRow[]> {
-  const sql = getDb();
+  const sql = getSql();
   const rows = (await sql`
     SELECT
       s.id,

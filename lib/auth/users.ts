@@ -1,4 +1,4 @@
-import { getDb } from "@/lib/db/client";
+import { getSql } from "@/lib/db/client";
 import type { StudentSummary } from "@/lib/materials/types";
 import { hashPassword, MIN_PASSWORD_LENGTH } from "./password";
 import type { UserRole } from "./constants";
@@ -111,7 +111,7 @@ function splitName(name: string): { firstName: string | null; lastName: string |
 }
 
 export async function findUserByEmail(email: string): Promise<AuthUser | null> {
-  const sql = getDb();
+  const sql = getSql();
   const rows = (await sql`
     SELECT id, email, name, password_hash, role, active, clerk_user_id
     FROM users
@@ -123,7 +123,7 @@ export async function findUserByEmail(email: string): Promise<AuthUser | null> {
 }
 
 export async function findUserById(id: string): Promise<AuthUser | null> {
-  const sql = getDb();
+  const sql = getSql();
   const rows = (await sql`
     SELECT id, email, name, password_hash, role, active, clerk_user_id
     FROM users
@@ -135,7 +135,7 @@ export async function findUserById(id: string): Promise<AuthUser | null> {
 }
 
 export async function listUsers(): Promise<ManagedUser[]> {
-  const sql = getDb();
+  const sql = getSql();
   const [userRows, linkRows] = await Promise.all([
     sql`
       SELECT u.id, u.email, u.name, u.role, u.active
@@ -157,7 +157,7 @@ export async function listUsers(): Promise<ManagedUser[]> {
 }
 
 export async function getManagedUserById(id: string): Promise<ManagedUser | null> {
-  const sql = getDb();
+  const sql = getSql();
   const [userRows, linkRows] = await Promise.all([
     sql`
       SELECT u.id, u.email, u.name, u.role, u.active
@@ -184,7 +184,7 @@ export async function getManagedUserById(id: string): Promise<ManagedUser | null
 }
 
 async function countActiveAdmins(): Promise<number> {
-  const sql = getDb();
+  const sql = getSql();
   const rows = (await sql`
     SELECT count(*)::int AS count
     FROM users
@@ -194,7 +194,7 @@ async function countActiveAdmins(): Promise<number> {
 }
 
 export async function listStudents(): Promise<StudentSummary[]> {
-  const sql = getDb();
+  const sql = getSql();
   const rows = (await sql`
     SELECT id, email, name
     FROM users
@@ -221,7 +221,7 @@ export async function createUser(input: {
   role: UserRole;
   active?: boolean;
 }) {
-  const sql = getDb();
+  const sql = getSql();
   const passwordHash = await hashPassword(input.password);
   const active = input.active ?? true;
   const rows = (await sql`
@@ -271,7 +271,7 @@ export async function updateUser(input: {
     }
   }
 
-  const sql = getDb();
+  const sql = getSql();
   const email = input.email.trim().toLowerCase();
 
   if (input.password && input.password.length >= MIN_PASSWORD_LENGTH) {
@@ -324,7 +324,7 @@ export async function deactivateUser(
       throw new Error("LAST_ADMIN");
     }
   }
-  const sql = getDb();
+  const sql = getSql();
   await sql`
     UPDATE users
     SET active = false, updated_at = now()
@@ -349,7 +349,7 @@ export async function deleteUser(
       throw new Error("LAST_ADMIN");
     }
   }
-  const sql = getDb();
+  const sql = getSql();
   await sql`
     DELETE FROM users
     WHERE id = ${userId}::uuid
@@ -361,7 +361,7 @@ export async function updateUserPassword(userId: string, password: string) {
     throw new Error("PASSWORD_TOO_SHORT");
   }
 
-  const sql = getDb();
+  const sql = getSql();
   const passwordHash = await hashPassword(password);
   const rows = (await sql`
     UPDATE users

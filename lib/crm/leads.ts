@@ -1,4 +1,4 @@
-import { getDb } from "@/lib/db/client";
+import { getSql, toIso } from "@/lib/db/client";
 import type { Locale } from "@/lib/locale";
 import type { Lead } from "./types";
 
@@ -9,8 +9,8 @@ type LeadRow = {
   locale: string;
   source: string;
   notes: string | null;
-  created_at: string;
-  updated_at: string;
+  created_at: string | Date;
+  updated_at: string | Date;
 };
 
 function mapLead(row: LeadRow): Lead {
@@ -21,13 +21,13 @@ function mapLead(row: LeadRow): Lead {
     locale: row.locale as Locale,
     source: row.source,
     notes: row.notes,
-    createdAt: row.created_at,
-    updatedAt: row.updated_at,
+    createdAt: toIso(row.created_at) ?? "",
+    updatedAt: toIso(row.updated_at) ?? "",
   };
 }
 
 export async function listLeads(): Promise<Lead[]> {
-  const sql = getDb();
+  const sql = getSql();
   const rows = (await sql`
     SELECT id, name, email, locale, source, notes, created_at, updated_at
     FROM leads
@@ -37,7 +37,7 @@ export async function listLeads(): Promise<Lead[]> {
 }
 
 export async function getLeadById(id: string): Promise<Lead | null> {
-  const sql = getDb();
+  const sql = getSql();
   const rows = (await sql`
     SELECT id, name, email, locale, source, notes, created_at, updated_at
     FROM leads
@@ -53,7 +53,7 @@ export async function upsertLead(input: {
   locale: Locale;
   source?: string;
 }): Promise<Lead> {
-  const sql = getDb();
+  const sql = getSql();
   const email = input.email.trim().toLowerCase();
   const rows = (await sql`
     INSERT INTO leads (name, email, locale, source)
@@ -80,7 +80,7 @@ export async function createLead(input: {
   source?: string;
   notes?: string;
 }): Promise<Lead> {
-  const sql = getDb();
+  const sql = getSql();
   const email = input.email.trim().toLowerCase();
   const rows = (await sql`
     INSERT INTO leads (name, email, locale, source, notes)
@@ -109,7 +109,7 @@ export async function updateLead(
     notes?: string;
   },
 ): Promise<Lead | null> {
-  const sql = getDb();
+  const sql = getSql();
   const rows = (await sql`
     UPDATE leads
     SET
@@ -124,7 +124,7 @@ export async function updateLead(
 }
 
 export async function deleteLead(id: string): Promise<boolean> {
-  const sql = getDb();
+  const sql = getSql();
   const rows = (await sql`
     DELETE FROM leads WHERE id = ${id} RETURNING id
   `) as { id: string }[];
@@ -132,7 +132,7 @@ export async function deleteLead(id: string): Promise<boolean> {
 }
 
 export async function countLeads(): Promise<number> {
-  const sql = getDb();
+  const sql = getSql();
   const rows = (await sql`SELECT COUNT(*)::int AS count FROM leads`) as {
     count: number;
   }[];
@@ -140,7 +140,7 @@ export async function countLeads(): Promise<number> {
 }
 
 export async function countLeadsSince(sinceIso: string): Promise<number> {
-  const sql = getDb();
+  const sql = getSql();
   const rows = (await sql`
     SELECT COUNT(*)::int AS count
     FROM leads

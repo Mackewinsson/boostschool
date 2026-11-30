@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { AdminButton } from "@/components/admin/admin-button";
-import { isDatabaseConfigured } from "@/lib/db/client";
+import { hasDatabaseUrl } from "@/lib/db/client";
 import { listLeads } from "@/lib/crm/leads";
 import { teacherPaths } from "@/lib/teacher/paths";
 import { createLeadAction } from "./actions";
@@ -15,7 +15,7 @@ function formatDate(value: string): string {
 }
 
 export default async function TeacherLeadsPage() {
-  if (!isDatabaseConfigured()) {
+  if (!hasDatabaseUrl()) {
     return (
       <div>
         <h1 className="mt-6 text-3xl font-extrabold tracking-tight sm:text-4xl">

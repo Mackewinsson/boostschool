@@ -2,7 +2,7 @@ import Link from "next/link";
 import { AdminButton } from "@/components/admin/admin-button";
 import { CreateStudentParentPanel } from "@/components/admin/create-student-parent-panel";
 import { isAdminUser } from "@/lib/admin/auth";
-import { isDatabaseConfigured } from "@/lib/db/client";
+import { hasDatabaseUrl } from "@/lib/db/client";
 import { getAuthContext } from "@/lib/materials/auth";
 import { getLocaleFromCookies } from "@/lib/locale-server";
 import { listStudentRoster } from "@/lib/materials/student-roster";
@@ -48,7 +48,7 @@ export default async function TeacherStudentsPage() {
   const context = await getAuthContext();
   const isAdmin = isAdminUser(context?.role);
 
-  if (!isDatabaseConfigured()) {
+  if (!hasDatabaseUrl()) {
     return (
       <div>
         <h1 className="mt-6 text-3xl font-extrabold tracking-tight sm:text-4xl">

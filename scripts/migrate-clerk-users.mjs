@@ -2,10 +2,13 @@ import "dotenv/config";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
-import { neon } from "@neondatabase/serverless";
+import pg from "pg";
+
+const { Pool } = pg;
 
 const clerkSecretKey = process.env.CLERK_SECRET_KEY?.trim();
-const databaseUrl = process.env.DATABASE_URL?.trim();
+const databaseUrl =
+  process.env.DATABASE_URL?.trim() || process.env.NEON_DATABASE_URL?.trim();
 
 if (!clerkSecretKey) {
   throw new Error("CLERK_SECRET_KEY is required to import users from Clerk.");
@@ -15,7 +18,18 @@ if (!databaseUrl) {
   throw new Error("DATABASE_URL is required.");
 }
 
-const sql = neon(databaseUrl);
+const pool = new Pool({ connectionString: databaseUrl });
+
+async function sql(strings, ...values) {
+  let text = strings[0] ?? "";
+  const params = [];
+  for (let i = 0; i < values.length; i += 1) {
+    params.push(values[i] === undefined ? null : values[i]);
+    text += `$${i + 1}${strings[i + 1] ?? ""}`;
+  }
+  const result = await pool.query(text, params);
+  return result.rows;
+}
 
 function csvSet(value) {
   return new Set(
@@ -198,7 +212,11 @@ async function main() {
   console.log(`Saved temporary credentials to ${outputPath}`);
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exit(1);
-});
+main()
+  .catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  })
+  .finally(async () => {
+    await pool.end();
+  });

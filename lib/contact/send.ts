@@ -1,6 +1,6 @@
 import { Resend } from "resend";
 import { createContactMessage } from "@/lib/crm/contacts";
-import { isDatabaseConfigured } from "@/lib/db/client";
+import { hasDatabaseUrl } from "@/lib/db/client";
 import type { Locale } from "@/lib/locale";
 
 function getResendClient(): Resend | null {
@@ -20,7 +20,7 @@ function getNotifyAddress(): string | null {
 }
 
 export function isContactConfigured(): boolean {
-  if (isDatabaseConfigured()) {
+  if (hasDatabaseUrl()) {
     return true;
   }
   return Boolean(
@@ -38,7 +38,7 @@ export async function sendContactMessage(params: {
 }): Promise<{ persisted: boolean }> {
   let persisted = false;
 
-  if (isDatabaseConfigured()) {
+  if (hasDatabaseUrl()) {
     try {
       await createContactMessage({
         name: params.name,

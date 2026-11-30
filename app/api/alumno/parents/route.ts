@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { apiError } from "@/lib/api-error";
 import { createParentForStudent } from "@/lib/auth/parents";
 import { findUserByEmail } from "@/lib/auth/users";
-import { isDatabaseConfigured } from "@/lib/db/client";
+import { hasDatabaseUrl } from "@/lib/db/client";
 import { requireTeacher } from "@/lib/materials/auth";
 
 type CreateParentPayload = {
@@ -23,7 +23,7 @@ function readStudentIds(body: CreateParentPayload): string[] {
 
 export async function POST(request: Request) {
   try {
-    if (!isDatabaseConfigured()) {
+    if (!hasDatabaseUrl()) {
       return NextResponse.json({ error: "Database not configured" }, { status: 503 });
     }
     await requireTeacher();

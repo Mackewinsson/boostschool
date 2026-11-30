@@ -2,7 +2,9 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import bcrypt from "bcryptjs";
-import { neon } from "@neondatabase/serverless";
+import pg from "pg";
+
+const { Pool } = pg;
 
 function loadEnvLocal() {
   const root = dirname(fileURLToPath(import.meta.url));
@@ -33,13 +35,25 @@ function loadEnvLocal() {
 
 loadEnvLocal();
 
-const databaseUrl = process.env.DATABASE_URL?.trim();
+const databaseUrl =
+  process.env.DATABASE_URL?.trim() || process.env.NEON_DATABASE_URL?.trim();
 if (!databaseUrl) {
   console.error("DATABASE_URL is required");
   process.exit(1);
 }
 
-const sql = neon(databaseUrl);
+const pool = new Pool({ connectionString: databaseUrl });
+
+async function sql(strings, ...values) {
+  let text = strings[0] ?? "";
+  const params = [];
+  for (let i = 0; i < values.length; i += 1) {
+    params.push(values[i] === undefined ? null : values[i]);
+    text += `$${i + 1}${strings[i + 1] ?? ""}`;
+  }
+  const result = await pool.query(text, params);
+  return result.rows;
+}
 const PASSWORD = process.env.TEST_USERS_PASSWORD?.trim() || "Prueba123!";
 
 const USERS = [
@@ -134,7 +148,11 @@ async function main() {
   console.log("Assigned demo homework (no external URL) to student.");
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exit(1);
-});
+main()
+  .catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  })
+  .finally(async () => {
+    await pool.end();
+  });

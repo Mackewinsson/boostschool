@@ -5,7 +5,7 @@ import { isAdminUser, requireAdminUser } from "@/lib/admin/auth";
 import { UserRoleFields } from "@/components/admin/user-role-fields";
 import { findUserById, getManagedUserById, listStudents } from "@/lib/auth/users";
 import type { StudentSummary } from "@/lib/materials/types";
-import { isDatabaseConfigured } from "@/lib/db/client";
+import { hasDatabaseUrl } from "@/lib/db/client";
 import { getAuthContext } from "@/lib/materials/auth";
 import { getLocaleFromCookies } from "@/lib/locale-server";
 import { getStudentContent } from "@/lib/student-content";
@@ -41,7 +41,7 @@ export default async function TeacherUserDetailPage({
   const locale = await getLocaleFromCookies();
   const { teacher: copy } = getStudentContent(locale);
 
-  if (!isDatabaseConfigured()) {
+  if (!hasDatabaseUrl()) {
     return (
       <div>
         <h1 className="mt-6 text-3xl font-extrabold tracking-tight sm:text-4xl">

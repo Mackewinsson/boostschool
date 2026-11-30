@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { isDatabaseConfigured } from "@/lib/db/client";
+import { hasDatabaseUrl } from "@/lib/db/client";
 import { listContactMessages } from "@/lib/crm/contacts";
 import { teacherPaths } from "@/lib/teacher/paths";
 
@@ -18,7 +18,7 @@ function previewMessage(message: string): string {
 }
 
 export default async function TeacherContactsPage() {
-  if (!isDatabaseConfigured()) {
+  if (!hasDatabaseUrl()) {
     return (
       <div>
         <h1 className="mt-6 text-3xl font-extrabold tracking-tight sm:text-4xl">

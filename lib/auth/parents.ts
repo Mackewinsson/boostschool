@@ -1,4 +1,4 @@
-import { getDb } from "@/lib/db/client";
+import { getSql } from "@/lib/db/client";
 import { createUser, findUserById } from "./users";
 
 const STUDENT_ID_RE =
@@ -24,7 +24,7 @@ function mapLinkedStudent(row: ParentStudentRow): LinkedStudent {
 export async function listLinkedStudentsForParent(
   parentUserId: string,
 ): Promise<LinkedStudent[]> {
-  const sql = getDb();
+  const sql = getSql();
   const rows = (await sql`
     SELECT ps.student_user_id, u.name AS student_name
     FROM parent_students ps
@@ -61,7 +61,7 @@ export async function linkParentToStudent(
   parentUserId: string,
   studentUserId: string,
 ): Promise<void> {
-  const sql = getDb();
+  const sql = getSql();
   await sql`
     INSERT INTO parent_students (parent_user_id, student_user_id)
     VALUES (${parentUserId}::uuid, ${studentUserId}::uuid)
@@ -102,7 +102,7 @@ export async function assertLinkableStudents(
 }
 
 export async function clearLinksForStudent(studentUserId: string): Promise<void> {
-  const sql = getDb();
+  const sql = getSql();
   await sql`
     DELETE FROM parent_students
     WHERE student_user_id = ${studentUserId}::uuid
@@ -115,7 +115,7 @@ export async function setParentStudentLinks(
   studentUserIds: string[],
 ): Promise<void> {
   const unique = await assertLinkableStudents(studentUserIds, parentUserId);
-  const sql = getDb();
+  const sql = getSql();
   await sql`
     DELETE FROM parent_students
     WHERE parent_user_id = ${parentUserId}::uuid
@@ -126,7 +126,7 @@ export async function setParentStudentLinks(
 }
 
 export async function clearParentStudentLinks(parentUserId: string): Promise<void> {
-  const sql = getDb();
+  const sql = getSql();
   await sql`
     DELETE FROM parent_students
     WHERE parent_user_id = ${parentUserId}::uuid
@@ -153,7 +153,7 @@ export async function createParentForStudent(input: {
 export async function listParentsForStudent(
   studentUserId: string,
 ): Promise<{ id: string; email: string; name: string }[]> {
-  const sql = getDb();
+  const sql = getSql();
   const rows = (await sql`
     SELECT p.id, p.email, p.name
     FROM parent_students ps

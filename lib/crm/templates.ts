@@ -1,4 +1,4 @@
-import { getDb } from "@/lib/db/client";
+import { getSql, toIso } from "@/lib/db/client";
 import type { Locale } from "@/lib/locale";
 import type { EmailTemplate } from "./types";
 
@@ -12,7 +12,7 @@ type TemplateRow = {
   body_html_es: string;
   body_html_en: string;
   body_html_pl: string;
-  updated_at: string;
+  updated_at: string | Date;
 };
 
 function mapTemplate(row: TemplateRow): EmailTemplate {
@@ -24,12 +24,12 @@ function mapTemplate(row: TemplateRow): EmailTemplate {
     bodyHtmlEs: row.body_html_es,
     bodyHtmlEn: row.body_html_en,
     bodyHtmlPl: row.body_html_pl,
-    updatedAt: row.updated_at,
+    updatedAt: toIso(row.updated_at) ?? "",
   };
 }
 
 export async function listEmailTemplates(): Promise<EmailTemplate[]> {
-  const sql = getDb();
+  const sql = getSql();
   const rows = (await sql`
     SELECT
       id,
@@ -49,7 +49,7 @@ export async function listEmailTemplates(): Promise<EmailTemplate[]> {
 export async function getEmailTemplate(
   id: string,
 ): Promise<EmailTemplate | null> {
-  const sql = getDb();
+  const sql = getSql();
   const rows = (await sql`
     SELECT
       id,
@@ -78,7 +78,7 @@ export async function updateEmailTemplate(
     bodyHtmlPl: string;
   },
 ): Promise<EmailTemplate | null> {
-  const sql = getDb();
+  const sql = getSql();
   const rows = (await sql`
     UPDATE email_templates
     SET

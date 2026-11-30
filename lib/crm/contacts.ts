@@ -1,4 +1,4 @@
-import { getDb } from "@/lib/db/client";
+import { getSql, toIso } from "@/lib/db/client";
 import type { Locale } from "@/lib/locale";
 import type { ContactMessage } from "./types";
 
@@ -8,8 +8,8 @@ type ContactRow = {
   email: string;
   message: string;
   locale: string;
-  read_at: string | null;
-  created_at: string;
+  read_at: string | Date | null;
+  created_at: string | Date;
 };
 
 function mapContact(row: ContactRow): ContactMessage {
@@ -19,13 +19,13 @@ function mapContact(row: ContactRow): ContactMessage {
     email: row.email,
     message: row.message,
     locale: row.locale as Locale,
-    readAt: row.read_at,
-    createdAt: row.created_at,
+    readAt: toIso(row.read_at),
+    createdAt: toIso(row.created_at) ?? "",
   };
 }
 
 export async function listContactMessages(): Promise<ContactMessage[]> {
-  const sql = getDb();
+  const sql = getSql();
   const rows = (await sql`
     SELECT id, name, email, message, locale, read_at, created_at
     FROM contact_messages
@@ -37,7 +37,7 @@ export async function listContactMessages(): Promise<ContactMessage[]> {
 export async function getContactMessageById(
   id: string,
 ): Promise<ContactMessage | null> {
-  const sql = getDb();
+  const sql = getSql();
   const rows = (await sql`
     SELECT id, name, email, message, locale, read_at, created_at
     FROM contact_messages
@@ -53,7 +53,7 @@ export async function createContactMessage(input: {
   message: string;
   locale: Locale;
 }): Promise<ContactMessage> {
-  const sql = getDb();
+  const sql = getSql();
   const rows = (await sql`
     INSERT INTO contact_messages (name, email, message, locale)
     VALUES (
@@ -70,7 +70,7 @@ export async function createContactMessage(input: {
 export async function markContactMessageRead(
   id: string,
 ): Promise<ContactMessage | null> {
-  const sql = getDb();
+  const sql = getSql();
   const rows = (await sql`
     UPDATE contact_messages
     SET read_at = COALESCE(read_at, now())
@@ -81,7 +81,7 @@ export async function markContactMessageRead(
 }
 
 export async function deleteContactMessage(id: string): Promise<boolean> {
-  const sql = getDb();
+  const sql = getSql();
   const rows = (await sql`
     DELETE FROM contact_messages WHERE id = ${id} RETURNING id
   `) as { id: string }[];
@@ -89,7 +89,7 @@ export async function deleteContactMessage(id: string): Promise<boolean> {
 }
 
 export async function countContactMessages(): Promise<number> {
-  const sql = getDb();
+  const sql = getSql();
   const rows = (await sql`
     SELECT COUNT(*)::int AS count FROM contact_messages
   `) as { count: number }[];
@@ -97,7 +97,7 @@ export async function countContactMessages(): Promise<number> {
 }
 
 export async function countUnreadContactMessages(): Promise<number> {
-  const sql = getDb();
+  const sql = getSql();
   const rows = (await sql`
     SELECT COUNT(*)::int AS count
     FROM contact_messages
