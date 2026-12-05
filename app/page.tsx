@@ -3,6 +3,7 @@ import { LandingPage } from "@/components/landing/landing-page";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getLandingContent } from "@/lib/landing-content";
 import { getLocaleFromCookies } from "@/lib/locale-server";
+import { linkedLineToPlain } from "@/lib/seo/faq-plain";
 import { homeJsonLd } from "@/lib/seo/json-ld";
 import { siteName, siteUrl } from "@/lib/site-config";
 
@@ -41,10 +42,15 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function Home() {
   const locale = await getLocaleFromCookies();
+  const { faqs } = getLandingContent(locale);
+  const faqJsonLd = faqs.map((faq) => ({
+    question: faq.question,
+    answer: linkedLineToPlain(faq.answer),
+  }));
 
   return (
     <>
-      <JsonLd data={homeJsonLd()} />
+      <JsonLd data={homeJsonLd(faqJsonLd)} />
       <LandingPage locale={locale} />
     </>
   );
