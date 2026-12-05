@@ -1,6 +1,7 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import type { Metadata } from "next";
 import { getHtmlLang } from "@/lib/locale-server";
+import { defaultSiteDescription } from "@/lib/seo/site-description";
 import { siteName, siteUrl } from "@/lib/site-config";
 import "./globals.css";
 
@@ -20,17 +21,34 @@ export const metadata: Metadata = {
     default: siteName,
     template: `%s | ${siteName}`,
   },
+  description: defaultSiteDescription,
   robots: {
     index: true,
     follow: true,
     googleBot: { index: true, follow: true },
   },
   openGraph: {
-    siteName,
     type: "website",
+    siteName,
+    locale: "es_ES",
+    alternateLocale: ["en_US", "pl_PL"],
+    url: siteUrl,
+    title: siteName,
+    description: defaultSiteDescription,
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: siteName,
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
+    title: siteName,
+    description: defaultSiteDescription,
+    images: ["/opengraph-image"],
   },
 };
 

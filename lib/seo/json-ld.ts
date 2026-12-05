@@ -14,7 +14,7 @@ export const businessGeo = {
 
 export function organizationJsonLd() {
   return {
-    "@type": ["EducationalOrganization", "LocalBusiness"],
+    "@type": ["Organization", "EducationalOrganization", "LocalBusiness"],
     "@id": orgId,
     name: siteName,
     url: siteUrl,
@@ -74,10 +74,20 @@ export function websiteJsonLd() {
   };
 }
 
-export function homeJsonLd() {
+export function homeJsonLd(faqs?: FaqEntry[]) {
+  const graph: Record<string, unknown>[] = [
+    websiteJsonLd(),
+    organizationJsonLd(),
+    personJsonLd(),
+  ];
+
+  if (faqs?.length) {
+    graph.push(faqPageJsonLd(faqs));
+  }
+
   return {
     "@context": "https://schema.org",
-    "@graph": [websiteJsonLd(), organizationJsonLd(), personJsonLd()],
+    "@graph": graph,
   };
 }
 
