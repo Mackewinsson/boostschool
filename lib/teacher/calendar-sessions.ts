@@ -71,6 +71,7 @@ export async function getTeacherCalendarSessions(
     WHERE m.scheduled_at IS NOT NULL
       AND m.scheduled_at >= ${from.toISOString()}
       AND m.scheduled_at < ${to.toISOString()}
+      AND m.canceled_at IS NULL
       AND u.role = 'student'
       AND u.active = true
     ORDER BY m.scheduled_at ASC, u.name ASC

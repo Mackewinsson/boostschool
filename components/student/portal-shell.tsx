@@ -32,7 +32,7 @@ export function PortalShell({
             <LanguageToggle locale={locale} ariaLabel={copy.languageToggleAria} />
             {teacherLink ? (
               <Link
-                href="/alumno/profesor"
+                href="/alumno/profesor/resumen"
                 className="text-sm font-medium text-fg-muted transition hover:text-accent"
               >
                 {copy.teacherArea}

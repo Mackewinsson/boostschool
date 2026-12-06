@@ -46,13 +46,15 @@ export function TeacherOverviewCalendar({
 }: TeacherOverviewCalendarProps) {
   return (
     <ClassMonthCalendar
-      sessions={sessions.map((session) => ({
-        id: session.id,
-        scheduledAt: session.scheduledAt,
-        originalScheduledAt: session.originalScheduledAt,
-        studentId: session.studentId,
-        studentLabel: session.studentLabel,
-      }))}
+      sessions={sessions
+        .filter((session) => !session.canceledAt)
+        .map((session) => ({
+          id: session.id,
+          scheduledAt: session.scheduledAt,
+          originalScheduledAt: session.originalScheduledAt,
+          studentId: session.studentId,
+          studentLabel: session.studentLabel,
+        }))}
       locale={locale}
       timeZone={timeZone}
       variant="allStudents"

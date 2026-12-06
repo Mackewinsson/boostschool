@@ -64,6 +64,7 @@ export type StudentContent = {
     notesPlaceholder: string;
     notesSaved: string;
     sessionRescheduled: string;
+    sessionRescheduledFrom: string;
   };
   parent: {
     title: string;
@@ -215,6 +216,7 @@ export type StudentContent = {
     errorClassDate: string;
     sessionErrorTimeConflict: string;
     sessionRescheduled: string;
+    sessionRescheduledFrom: string;
     sessionCanceled: string;
     navMaterials: string;
     navStudents: string;

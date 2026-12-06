@@ -133,6 +133,7 @@ export function StudentDashboard({
               notesPlaceholder: copy.notesPlaceholder,
               notesSaved: copy.notesSaved,
               sessionRescheduled: copy.sessionRescheduled,
+              sessionRescheduledFrom: copy.sessionRescheduledFrom,
             }}
           />
 

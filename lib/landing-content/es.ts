@@ -40,7 +40,7 @@ export const es: LandingContent = {
   },
   hero: {
     titleBefore: "Organízate, supérate y aprende ",
-    titleHighlight: "inglés/español",
+    titleHighlight: "inglés & español",
     subtitle:
       "Clases online personalizadas con Paulina Poloca — para que te sueltes al hablar y aprendas con confianza.",
     primaryCta: "Reserva tu clase de prueba",
@@ -137,6 +137,7 @@ export const es: LandingContent = {
     monthlyLabel: "Clase de prueba",
     monthlyPrice: "GRATIS",
     priceSubtext: "30 minutos · sin compromiso",
+    audienceLabel: "Adolescentes · Empresas · Adultos",
     cta: "Reserva tu clase de prueba",
     note: "Reserva online con Cal.com. Pago fácil — detalles próximamente.",
     classTypesLabel: "Clases disponibles",

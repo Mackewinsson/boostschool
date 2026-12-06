@@ -39,17 +39,17 @@ type NavGroup = {
 
 const GROUPS: NavGroup[] = [
   {
-    id: "classes",
-    href: teacherPaths.home,
-    labelKey: "navGroupClasses",
-    icon: CalendarDays,
-    items: [],
-  },
-  {
     id: "analytics",
     href: teacherPaths.analytics,
     labelKey: "navGroupAnalytics",
     icon: ChartNoAxesCombined,
+    items: [],
+  },
+  {
+    id: "classes",
+    href: teacherPaths.home,
+    labelKey: "navGroupClasses",
+    icon: CalendarDays,
     items: [],
   },
   {

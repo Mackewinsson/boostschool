@@ -1,3 +1,5 @@
+"use client";
+
 import {
   BarChart3,
   Briefcase,
@@ -9,6 +11,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useState } from "react";
 import { getLandingContent } from "@/lib/landing-content";
 import type { Locale } from "@/lib/locale";
 import {
@@ -18,12 +21,12 @@ import {
   siteLinks,
 } from "@/lib/site-links";
 import { GoogleReviewsEmbed } from "./google-reviews-embed";
-import { BlogSection } from "@/components/blog/blog-section";
 import { LeadMagnetSection } from "@/components/landing/lead-magnet-section";
 import { LinkedLineText } from "./linked-line";
 import { PricingFeatures } from "./pricing-features";
 import { ContactForm } from "./contact-form";
 import { Navbar } from "./navbar";
+import { YouTubeEmbed } from "./youtube-embed";
 
 // Íconos de sección (orden = orden del array en landing-content)
 const featureIcons = [MessageSquare, Users, Clock];
@@ -33,9 +36,19 @@ const bookingLinkProps = externalLinkProps(siteLinks.booking);
 
 type LandingPageProps = {
   locale: Locale;
+  blogSection?: React.ReactNode;
 };
 
-export function LandingPage({ locale }: LandingPageProps) {
+export function LandingPage({ locale, blogSection }: LandingPageProps) {
+  const [localeOverride, setLocaleOverride] = useState<{
+    base: Locale;
+    value: Locale;
+  } | null>(null);
+  const activeLocale =
+    localeOverride && localeOverride.base === locale
+      ? localeOverride.value
+      : locale;
+
   const {
     about,
     bilingualMind,
@@ -57,18 +70,26 @@ export function LandingPage({ locale }: LandingPageProps) {
     testimonialsEmbed,
     testimonialsSection,
     ui,
-  } = getLandingContent(locale);
+  } = getLandingContent(activeLocale);
 
   return (
     <div className="min-h-screen bg-canvas text-fg">
-      <Navbar locale={locale} brand={brand} nav={nav} ui={ui} />
+      <Navbar
+        locale={activeLocale}
+        brand={brand}
+        nav={nav}
+        ui={ui}
+        onLocaleChange={(next) =>
+          setLocaleOverride({ base: locale, value: next })
+        }
+      />
 
       {/* ── HERO ────────────────────────────────────────────────── */}
       <section className="relative overflow-hidden pt-20">
         <div className="pointer-events-none absolute -right-40 -top-40 h-[700px] w-[700px] rounded-full bg-brand-to/20 blur-[140px]" />
         <div className="pointer-events-none absolute -left-40 top-10 h-[600px] w-[600px] rounded-full bg-brand-from/15 blur-[140px]" />
 
-        <div className="relative mx-auto max-w-6xl px-4 pb-20 pt-16 sm:px-6 sm:pb-28 sm:pt-20 lg:px-10">
+        <div className="relative mx-auto max-w-6xl px-4 pb-12 pt-16 sm:px-6 sm:pb-16 sm:pt-20 lg:px-10">
           {/* Badge */}
           <a
             href={siteLinks.booking}
@@ -145,6 +166,14 @@ export function LandingPage({ locale }: LandingPageProps) {
             })}
           </div>
         </div>
+      </section>
+
+      {/* ── VIDEO ───────────────────────────────────────────────── */}
+      <section className="mx-auto max-w-4xl px-4 pb-20 sm:px-6 lg:px-10">
+        <YouTubeEmbed
+          videoId="mUOGB5U5kQc"
+          title={`${brand.name} — ${hero.titleBefore}${hero.titleHighlight}`}
+        />
       </section>
 
       {/* ── FEATURES ────────────────────────────────────────────── */}
@@ -282,7 +311,7 @@ export function LandingPage({ locale }: LandingPageProps) {
         <h2 className="mt-3 max-w-2xl text-3xl font-bold sm:text-4xl">
           {testimonialsSection.title}
         </h2>
-        <GoogleReviewsEmbed locale={locale} embed={testimonialsEmbed} />
+        <GoogleReviewsEmbed locale={activeLocale} embed={testimonialsEmbed} />
       </section>
 
       {/* ── PRICING ─────────────────────────────────────────────── */}
@@ -311,7 +340,11 @@ export function LandingPage({ locale }: LandingPageProps) {
                 </p>
                 <p className="mt-1 text-sm text-fg-muted">{plans.priceSubtext}</p>
 
-                <div className="mt-7">
+                <p className="mt-5 text-xs font-bold uppercase tracking-[0.16em] text-accent">
+                  {plans.audienceLabel}
+                </p>
+
+                <div className="mt-4">
                   <PricingFeatures
                     features={plans.features}
                     classTypesLabel={plans.classTypesLabel}
@@ -355,7 +388,7 @@ export function LandingPage({ locale }: LandingPageProps) {
         </div>
       </section>
 
-      <LeadMagnetSection locale={locale} />
+      <LeadMagnetSection locale={activeLocale} />
 
       {/* ── FINAL CTA BANNER ────────────────────────────────────── */}
       <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-10">
@@ -391,12 +424,12 @@ export function LandingPage({ locale }: LandingPageProps) {
 
         <div className="mx-auto mt-10 max-w-lg">
           <div className="rounded-2xl border border-border bg-card p-6 sm:p-8">
-            <ContactForm locale={locale} copy={contact} />
+            <ContactForm locale={activeLocale} copy={contact} />
           </div>
         </div>
       </section>
 
-      <BlogSection locale={locale} />
+      {blogSection}
 
       {/* ── FOOTER ──────────────────────────────────────────────── */}
       <footer className="border-t border-border bg-canvas">

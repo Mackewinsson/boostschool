@@ -185,7 +185,7 @@ export function ClassMonthCalendar({
           <div key={week[0]?.isoDate} role="row" className="contents">
             {week.map((day) => {
               const chips = byDate.get(day.isoDate) ?? [];
-              const visibleChips = chips.slice(0, MAX_CHIPS);
+              const visibleChips = isOverview ? chips : chips.slice(0, MAX_CHIPS);
               const extra = chips.length - visibleChips.length;
               const hasClass = chips.length > 0;
               const cellBg = day.isToday

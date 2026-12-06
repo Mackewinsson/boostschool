@@ -109,5 +109,5 @@ export function isParentRole(role: UserRole): boolean {
 }
 
 export function getPortalPathForRole(role: Role): string {
-  return canAccessTeacherRole(role) ? "/alumno/profesor" : "/alumno";
+  return canAccessTeacherRole(role) ? "/alumno/profesor/resumen" : "/alumno";
 }

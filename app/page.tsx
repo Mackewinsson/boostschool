@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BlogSection } from "@/components/blog/blog-section";
 import { LandingPage } from "@/components/landing/landing-page";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getLandingContent } from "@/lib/landing-content";
@@ -51,7 +52,7 @@ export default async function Home() {
   return (
     <>
       <JsonLd data={homeJsonLd(faqJsonLd)} />
-      <LandingPage locale={locale} />
+      <LandingPage locale={locale} blogSection={<BlogSection locale={locale} />} />
     </>
   );
 }

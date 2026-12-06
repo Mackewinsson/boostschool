@@ -14,10 +14,11 @@ type NavbarProps = {
   brand: LandingContent["brand"];
   nav: LandingContent["nav"];
   ui: LandingContent["ui"];
+  onLocaleChange?: (next: Locale) => void;
 };
 
 const navLinkClass =
-  "whitespace-nowrap text-xs font-medium text-fg-muted transition-colors duration-200 hover:text-fg xl:text-sm";
+  "whitespace-nowrap text-xs font-medium text-fg-muted transition-colors duration-200 hover:text-fg 2xl:text-sm";
 
 function NavLink({
   href,
@@ -39,7 +40,7 @@ function NavLink({
   );
 }
 
-export function Navbar({ locale, brand, nav, ui }: NavbarProps) {
+export function Navbar({ locale, brand, nav, ui, onLocaleChange }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const bookingLinkProps = externalLinkProps(siteLinks.booking);
@@ -58,13 +59,13 @@ export function Navbar({ locale, brand, nav, ui }: NavbarProps) {
           : "bg-transparent"
       }`}
     >
-      <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:gap-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:gap-4 sm:px-6 lg:px-8">
         {/* Logo — never shrink under nav */}
         <Link href="/" className="relative z-10 flex shrink-0 items-center">
-          <span className="text-lg font-extrabold tracking-tight text-fg xl:text-xl">
+          <span className="text-lg font-extrabold tracking-tight text-fg 2xl:text-xl">
             {brand.name.split(" ")[0]}
           </span>
-          <span className="ml-1.5 bg-gradient-to-r from-accent to-accent-alt bg-clip-text text-lg font-extrabold tracking-tight text-transparent xl:text-xl">
+          <span className="ml-1.5 bg-gradient-to-r from-accent to-accent-alt bg-clip-text text-lg font-extrabold tracking-tight text-transparent 2xl:text-xl">
             {brand.name.split(" ")[1]}
           </span>
         </Link>
@@ -72,7 +73,7 @@ export function Navbar({ locale, brand, nav, ui }: NavbarProps) {
         {/* Desktop section links — only when there is enough width */}
         <nav
           aria-label="Main"
-          className="hidden min-w-0 flex-1 items-center justify-center gap-x-3 overflow-hidden px-2 xl:flex 2xl:gap-x-4"
+          className="hidden min-w-0 flex-1 items-center justify-center gap-x-2.5 px-2 xl:flex 2xl:gap-x-4"
         >
           {nav.links.map((link) => (
             <NavLink key={`${link.href}-${link.label}`} href={link.href} label={link.label} />
@@ -85,11 +86,15 @@ export function Navbar({ locale, brand, nav, ui }: NavbarProps) {
             signInLabel={ui.signInNavLabel}
             className={`${navLinkClass} hidden sm:inline`}
           />
-          <LanguageToggle locale={locale} ariaLabel={ui.languageToggleAria} />
+          <LanguageToggle
+            locale={locale}
+            ariaLabel={ui.languageToggleAria}
+            onLocaleChange={onLocaleChange}
+          />
           <ThemeToggle ariaLabel={ui.themeToggleAria} />
           <a
             href={siteLinks.booking}
-            className="btn-glow hidden items-center justify-center rounded-xl bg-gradient-to-r from-brand-from to-brand-to px-4 py-2 text-xs font-semibold text-white transition-all duration-300 hover:scale-[1.03] md:inline-flex xl:px-5 xl:py-2.5 xl:text-sm"
+            className="btn-glow hidden whitespace-nowrap items-center justify-center rounded-xl bg-gradient-to-r from-brand-from to-brand-to px-4 py-2 text-xs font-semibold text-white transition-all duration-300 hover:scale-[1.03] md:inline-flex 2xl:px-5 2xl:py-2.5 2xl:text-sm"
             {...bookingLinkProps}
           >
             {nav.ctaLabel}

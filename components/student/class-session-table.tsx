@@ -47,6 +47,7 @@ export type ClassSessionTableCopy = {
   addClassLabel?: string;
   addClassButton?: string;
   sessionRescheduled?: string;
+  sessionRescheduledFrom?: string;
   sessionCanceled?: string;
   cancelSessionButton?: string;
   restoreSessionButton?: string;
@@ -63,12 +64,9 @@ type ClassSessionTableProps = {
   mode: "teacher" | "readonly";
   /** When set, only that session row shows busy controls. */
   savingSessionId?: string | null;
-  /** Disables the “add class” control (e.g. while creating). */
-  addingClass?: boolean;
   timeZone?: string;
   onSaveHomework?: (sessionId: string, description: string, scheduledAt: string) => Promise<void>;
   onStatusChange?: (sessionId: string, status: CompletionStatus | null) => Promise<void>;
-  onAddClass?: (scheduledAt: string) => Promise<void>;
   onCancelSession?: (sessionId: string, canceled: boolean) => Promise<void>;
   onSaveNotes?: (sessionId: string, notes: string) => Promise<void>;
   allowNotes?: boolean;
@@ -110,18 +108,15 @@ export function ClassSessionTable({
   copy,
   mode,
   savingSessionId = null,
-  addingClass = false,
   timeZone = DEFAULT_TZ,
   onSaveHomework,
   onStatusChange,
-  onAddClass,
   onCancelSession,
   onSaveNotes,
   allowNotes = false,
   showMeetLink = true,
   showHomeworkStatus = false,
 }: ClassSessionTableProps) {
-  const [newClassAt, setNewClassAt] = useState("");
   const previousById = useMemo(() => previousSessionById(sessions), [sessions]);
   const { today, upcoming, past } = useMemo(
     () => groupMaterialsBySchedule(sessions, { timeZone }),
@@ -173,42 +168,10 @@ export function ClassSessionTable({
 
   return (
     <section className="mt-10" data-testid="class-session-table">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h2 className="text-xl font-bold text-fg">{copy.classesTitle}</h2>
-          {mode === "teacher" && copy.cancelClassHint ? (
-            <p className="mt-1 max-w-xl text-sm text-fg-muted">{copy.cancelClassHint}</p>
-          ) : null}
-        </div>
-        {mode === "teacher" && onAddClass ? (
-          <form
-            className="flex flex-col gap-2 sm:flex-row sm:items-end"
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (!newClassAt) return;
-              const iso = datetimeLocalInZoneToUtcIso(newClassAt, timeZone);
-              if (!iso) return;
-              void onAddClass(iso).then(() => setNewClassAt(""));
-            }}
-          >
-            <label className="block text-sm">
-              <span className="font-medium text-fg">{copy.addClassLabel}</span>
-              <input
-                type="datetime-local"
-                value={newClassAt}
-                onChange={(event) => setNewClassAt(event.target.value)}
-                data-testid="add-class-datetime"
-                className="mt-1.5 w-full rounded-xl border border-border bg-card px-3 py-2 text-sm text-fg focus:border-accent/50 focus:outline-none sm:min-w-[14rem]"
-              />
-            </label>
-            <button
-              type="submit"
-              disabled={addingClass || !newClassAt}
-              className="rounded-xl border border-border px-4 py-2 text-sm font-medium text-fg-muted transition hover:border-accent/30 hover:text-accent disabled:opacity-60"
-            >
-              {copy.addClassButton}
-            </button>
-          </form>
+      <div>
+        <h2 className="text-xl font-bold text-fg">{copy.classesTitle}</h2>
+        {mode === "teacher" && copy.cancelClassHint ? (
+          <p className="mt-1 max-w-xl text-sm text-fg-muted">{copy.cancelClassHint}</p>
         ) : null}
       </div>
 
@@ -377,7 +340,7 @@ function SessionRow({
       }`}
     >
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1 space-y-3">
           {mode === "teacher" ? (
             <div>
               <div className="flex flex-wrap items-center gap-2">
@@ -418,12 +381,47 @@ function SessionRow({
           {showMeetLink && session.meetUrl ? (
             <a
               href={session.meetUrl}
-              className="mt-2 inline-flex items-center gap-1.5 text-sm text-fg-muted transition hover:text-accent"
+              className="inline-flex items-center gap-1.5 text-sm text-fg-muted transition hover:text-accent"
               {...externalLinkProps(session.meetUrl)}
             >
               <Video size={14} aria-hidden="true" />
               {copy.joinMeetLabel}
             </a>
+          ) : null}
+          {rescheduled && session.originalScheduledAt && copy.sessionRescheduledFrom ? (() => {
+            const originalDate = formatScheduledAt(
+              session.originalScheduledAt,
+              locale,
+              timeZone,
+            );
+            return originalDate ? (
+              <p
+                data-testid="session-rescheduled-from"
+                className="text-xs font-medium text-warn"
+              >
+                {copy.sessionRescheduledFrom.replace("{date}", originalDate)}
+              </p>
+            ) : null;
+          })() : null}
+          {thisClassLabel ? (
+            <div data-testid="session-homework-this">
+              <p className="text-sm font-medium text-fg">{thisClassLabel}</p>
+              {thisClassHint ? (
+                <p className="mt-0.5 text-xs text-fg-faint">{thisClassHint}</p>
+              ) : null}
+              <div className="mt-1.5 min-h-[7.5rem] rounded-xl border border-border bg-canvas px-3 py-2.5">
+                {hasThisClassHomework ? (
+                  <HomeworkText text={thisClassHomework} testId="session-homework-this-text" />
+                ) : (
+                  <p
+                    data-testid="session-homework-this-empty"
+                    className="text-sm text-fg-faint"
+                  >
+                    {thisClassEmpty}
+                  </p>
+                )}
+              </div>
+            </div>
           ) : null}
         </div>
 
@@ -461,27 +459,6 @@ function SessionRow({
                     partial: copy.statusPartial,
                   }}
                 />
-              </div>
-            </div>
-          ) : null}
-
-          {thisClassLabel ? (
-            <div data-testid="session-homework-this">
-              <p className="text-sm font-medium text-fg">{thisClassLabel}</p>
-              {thisClassHint ? (
-                <p className="mt-0.5 text-xs text-fg-faint">{thisClassHint}</p>
-              ) : null}
-              <div className="mt-1.5 min-h-[7.5rem] rounded-xl border border-border bg-canvas px-3 py-2.5">
-                {hasThisClassHomework ? (
-                  <HomeworkText text={thisClassHomework} testId="session-homework-this-text" />
-                ) : (
-                  <p
-                    data-testid="session-homework-this-empty"
-                    className="text-sm text-fg-faint"
-                  >
-                    {thisClassEmpty}
-                  </p>
-                )}
               </div>
             </div>
           ) : null}
