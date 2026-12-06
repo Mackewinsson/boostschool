@@ -6,6 +6,7 @@ import type { StudentContent } from "@/lib/student-content/types";
 import { teacherPaths } from "@/lib/teacher/paths";
 import { detectMaterialKind } from "@/lib/materials/material-kind";
 import { splitSessionsAndExtras } from "@/lib/materials/schedule-groups";
+import { datetimeLocalInZoneToUtcIso } from "@/lib/materials/schedule-time";
 import type {
   Assignment,
   CompletionStatus,
@@ -54,6 +55,51 @@ function studentDisplayName(student: StudentSummary): string {
   return name || student.name || student.email;
 }
 
+function sortStudentsChronologically(
+  students: StudentSummary[],
+  materials: Material[],
+  assignments: Assignment[],
+): StudentSummary[] {
+  const nowMs = Date.now();
+  const materialById = new Map(materials.map((m) => [m.id, m]));
+  const nextUpcomingByStudent = new Map<string, number>();
+  const lastPastByStudent = new Map<string, number>();
+
+  for (const assignment of assignments) {
+    const material = materialById.get(assignment.materialId);
+    if (!material?.scheduledAt || material.canceledAt) continue;
+    const ms = new Date(material.scheduledAt).getTime();
+    if (Number.isNaN(ms)) continue;
+    if (ms >= nowMs) {
+      const prev = nextUpcomingByStudent.get(assignment.userId);
+      if (prev === undefined || ms < prev) {
+        nextUpcomingByStudent.set(assignment.userId, ms);
+      }
+    } else {
+      const prev = lastPastByStudent.get(assignment.userId);
+      if (prev === undefined || ms > prev) {
+        lastPastByStudent.set(assignment.userId, ms);
+      }
+    }
+  }
+
+  return [...students].sort((a, b) => {
+    const aNext = nextUpcomingByStudent.get(a.id);
+    const bNext = nextUpcomingByStudent.get(b.id);
+    if (aNext !== undefined && bNext !== undefined) return aNext - bNext;
+    if (aNext !== undefined) return -1;
+    if (bNext !== undefined) return 1;
+
+    const aPast = lastPastByStudent.get(a.id);
+    const bPast = lastPastByStudent.get(b.id);
+    if (aPast !== undefined && bPast !== undefined) return bPast - aPast;
+    if (aPast !== undefined) return -1;
+    if (bPast !== undefined) return 1;
+
+    return studentDisplayName(a).localeCompare(studentDisplayName(b));
+  });
+}
+
 function enrichForStudent(
   materials: Material[],
   assignments: Assignment[],
@@ -100,6 +146,12 @@ export function TeacherDashboard({
   /** Keys: sessionId | "schedule" | "add-class" | "extra" | "delete:{id}" | form ids */
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [dashTab, setDashTab] = useState<"classes" | "extras">("classes");
+  const [newClassAt, setNewClassAt] = useState("");
+
+  const orderedStudents = useMemo(
+    () => sortStudentsChronologically(students, materials, assignments),
+    [students, materials, assignments],
+  );
 
   const selectedSchedule = useMemo(
     () => schedules.find((item) => item.studentUserId === selectedStudentId),
@@ -127,15 +179,28 @@ export function TeacherDashboard({
       fetch("/api/alumno/schedules"),
     ]);
 
+    let nextMaterials: Material[] = [];
     if (materialsRes.ok) {
       const data = (await materialsRes.json()) as { materials?: Material[] };
-      setMaterials(data.materials ?? []);
+      nextMaterials = data.materials ?? [];
+      setMaterials(nextMaterials);
+    }
+
+    let nextAssignments: Assignment[] = [];
+    if (assignmentsRes.ok) {
+      const data = (await assignmentsRes.json()) as { assignments?: Assignment[] };
+      nextAssignments = data.assignments ?? [];
+      setAssignments(nextAssignments);
     }
 
     let resolvedSelected = selectedStudentId || initialStudentId || "";
     if (studentsRes.ok) {
       const data = (await studentsRes.json()) as { students?: StudentSummary[] };
-      const nextStudents = data.students ?? [];
+      const nextStudents = sortStudentsChronologically(
+        data.students ?? [],
+        nextMaterials,
+        nextAssignments,
+      );
       setStudents(nextStudents);
       if (
         !resolvedSelected ||
@@ -144,10 +209,6 @@ export function TeacherDashboard({
         resolvedSelected = nextStudents[0]?.id ?? "";
       }
       setSelectedStudentId(resolvedSelected);
-    }
-    if (assignmentsRes.ok) {
-      const data = (await assignmentsRes.json()) as { assignments?: Assignment[] };
-      setAssignments(data.assignments ?? []);
     }
     if (schedulesRes.ok) {
       const data = (await schedulesRes.json()) as { schedules?: StudentClassSchedule[] };
@@ -513,7 +574,7 @@ export function TeacherDashboard({
               }}
               className="mt-1.5 w-full max-w-md rounded-xl border border-border bg-canvas px-4 py-2.5 text-sm text-fg focus:border-accent/50 focus:outline-none"
             >
-              {students.map((student) => (
+              {orderedStudents.map((student) => (
                 <option key={student.id} value={student.id}>
                   {studentDisplayName(student)}
                 </option>
@@ -540,6 +601,40 @@ export function TeacherDashboard({
                 copy={copy}
               />
 
+              <section className="mt-6 rounded-2xl border border-border bg-card p-6 sm:p-8">
+                <form
+                  className="flex flex-col gap-3 sm:flex-row sm:items-end"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    if (!newClassAt) return;
+                    const iso = datetimeLocalInZoneToUtcIso(
+                      newClassAt,
+                      selectedSchedule?.timezone ?? "Europe/Warsaw",
+                    );
+                    if (!iso) return;
+                    void handleAddClass(iso).then(() => setNewClassAt(""));
+                  }}
+                >
+                  <label className="block text-sm">
+                    <span className="font-medium text-fg">{copy.addClassLabel}</span>
+                    <input
+                      type="datetime-local"
+                      value={newClassAt}
+                      onChange={(event) => setNewClassAt(event.target.value)}
+                      data-testid="add-class-datetime"
+                      className="mt-1.5 w-full rounded-xl border border-border bg-canvas px-3 py-2 text-sm text-fg focus:border-accent/50 focus:outline-none sm:min-w-[14rem]"
+                    />
+                  </label>
+                  <button
+                    type="submit"
+                    disabled={busyKey === "add-class" || !newClassAt}
+                    className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-500 disabled:opacity-60"
+                  >
+                    {copy.addClassButton}
+                  </button>
+                </form>
+              </section>
+
               <ClassSessionTable
                 sessions={sessions}
                 locale={locale as "es" | "en" | "pl"}
@@ -551,7 +646,6 @@ export function TeacherDashboard({
                     ? busyKey
                     : null
                 }
-                addingClass={busyKey === "add-class"}
                 timeZone={selectedSchedule?.timezone ?? "Europe/Warsaw"}
                 copy={{
                   classesTitle: copy.classesTableTitle,
@@ -573,9 +667,8 @@ export function TeacherDashboard({
                   statusDone: copy.statusDone,
                   statusNotDone: copy.statusNotDone,
                   statusPartial: copy.statusPartial,
-                  addClassLabel: copy.addClassLabel,
-                  addClassButton: copy.addClassButton,
                   sessionRescheduled: copy.sessionRescheduled,
+                  sessionRescheduledFrom: copy.sessionRescheduledFrom,
                   sessionCanceled: copy.sessionCanceled,
                   cancelSessionButton: copy.cancelClassButton,
                   restoreSessionButton: copy.restoreClassButton,
@@ -583,7 +676,6 @@ export function TeacherDashboard({
                 }}
                 onSaveHomework={handleSaveHomework}
                 onStatusChange={handleStatusChange}
-                onAddClass={handleAddClass}
                 onCancelSession={handleCancelSession}
               />
             </>

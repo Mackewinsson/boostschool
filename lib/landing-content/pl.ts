@@ -40,7 +40,7 @@ export const pl: LandingContent = {
   },
   hero: {
     titleBefore: "Rozwijaj się i ucz ",
-    titleHighlight: "angielskiego/hiszpańskiego",
+    titleHighlight: "angielskiego & hiszpańskiego",
     subtitle:
       "Spersonalizowane lekcje online z Pauliną — angielski i hiszpański dla Sulejówka i Starej Miłosnej. Mów płynnie, na chillu i z pewnością siebie!",
     primaryCta: "Zarezerwuj lekcję próbną",
@@ -137,6 +137,7 @@ export const pl: LandingContent = {
     monthlyLabel: "Lekcja próbna",
     monthlyPrice: "ZA DARMO",
     priceSubtext: "30 minut · bez zobowiązań",
+    audienceLabel: "Młodzież · Firmy · Dorośli",
     cta: "Zarezerwuj lekcję próbną",
     note: "Rezerwacja online przez Cal.com. Łatwa płatność — szczegóły wkrótce.",
     classTypesLabel: "Dostępne lekcje",

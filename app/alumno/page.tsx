@@ -24,7 +24,7 @@ export default async function AlumnoPage() {
   const context = await getAuthContext();
 
   if (context && canAccessTeacherRole(context.role)) {
-    redirect("/alumno/profesor");
+    redirect("/alumno/profesor/resumen");
   }
 
   const { student, parent, portal } = getStudentContent(locale);

@@ -68,6 +68,7 @@ export const pl: StudentContent = {
     notesPlaceholder: "Zapisz tu to, co chcesz zapamiętać z zajęć…",
     notesSaved: "Notatki zapisane",
     sessionRescheduled: "Przełożone",
+    sessionRescheduledFrom: "Przełożone z {date}",
   },
   parent: {
     title: "Postępy: {name}",
@@ -230,6 +231,7 @@ export const pl: StudentContent = {
     errorClassDate: "Wybierz datę i godzinę zajęć.",
     sessionErrorTimeConflict: "Są już zajęcia w tej dacie i godzinie.",
     sessionRescheduled: "Przełożone",
+    sessionRescheduledFrom: "Przełożone z {date}",
     sessionCanceled: "Odwołane",
     navMaterials: "Materialy",
     navStudents: "Studenci",

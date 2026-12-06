@@ -211,6 +211,7 @@ export type LandingContent = {
     monthlyLabel: string;
     monthlyPrice: string;
     priceSubtext: string;
+    audienceLabel: string;
     cta: string;
     note: string;
     classTypesLabel: string;

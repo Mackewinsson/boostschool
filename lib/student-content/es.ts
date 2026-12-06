@@ -68,6 +68,7 @@ export const es: StudentContent = {
     notesPlaceholder: "Escribe aquí lo que quieras recordar de la clase…",
     notesSaved: "Apuntes guardados",
     sessionRescheduled: "Reprogramada",
+    sessionRescheduledFrom: "Reprogramada desde {date}",
   },
   parent: {
     title: "El progreso de {name}",
@@ -229,6 +230,7 @@ export const es: StudentContent = {
     errorClassDate: "Elige fecha y hora de la clase.",
     sessionErrorTimeConflict: "Ya hay una clase en esa fecha y hora.",
     sessionRescheduled: "Reprogramada",
+    sessionRescheduledFrom: "Reprogramada desde {date}",
     sessionCanceled: "Cancelada",
     navMaterials: "Materiales",
     navStudents: "Estudiantes",

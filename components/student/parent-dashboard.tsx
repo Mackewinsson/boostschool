@@ -414,6 +414,7 @@ export function ParentDashboard({
           statusNotDone: tableCopy.statusNotDone,
           statusPartial: tableCopy.statusPartial,
           sessionRescheduled: tableCopy.sessionRescheduled,
+          sessionRescheduledFrom: tableCopy.sessionRescheduledFrom,
         }}
       />
 

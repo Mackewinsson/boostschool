@@ -40,7 +40,7 @@ export const en: LandingContent = {
   },
   hero: {
     titleBefore: "Get organized, grow, and learn ",
-    titleHighlight: "English/Spanish",
+    titleHighlight: "English & Spanish",
     subtitle:
       "Personalized online English and Spanish classes with Paulina Poloca — a real Spanish tutor online so you can speak freely and learn with confidence.",
     primaryCta: "Book your trial lesson",
@@ -137,6 +137,7 @@ export const en: LandingContent = {
     monthlyLabel: "Trial lesson",
     monthlyPrice: "FREE",
     priceSubtext: "30 minutes · no commitment",
+    audienceLabel: "Teens · Companies · Adults",
     cta: "Book your trial lesson",
     note: "Book online with Cal.com. Easy payment — details coming soon.",
     classTypesLabel: "Available classes",
