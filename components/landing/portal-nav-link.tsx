@@ -14,7 +14,7 @@ export function PortalNavLink({
   onClick,
 }: PortalNavLinkProps) {
   return (
-    <Link href="/sign-in" className={className} onClick={onClick}>
+    <Link href="/sign-in" rel="nofollow" className={className} onClick={onClick}>
       {signInLabel}
     </Link>
   );

@@ -31,6 +31,11 @@ export async function generateMetadata({
   return {
     metadataBase: new URL(siteUrl),
     ...buildPostMetadata(found.post),
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: { index: true, follow: true },
+    },
   };
 }
 

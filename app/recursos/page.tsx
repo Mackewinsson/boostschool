@@ -15,6 +15,11 @@ export async function generateMetadata(): Promise<Metadata> {
     alternates: {
       canonical: "/recursos",
     },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: { index: true, follow: true },
+    },
     openGraph: {
       title: leadMagnetPage.metadata.title,
       description: leadMagnetPage.metadata.description,

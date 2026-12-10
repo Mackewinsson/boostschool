@@ -42,8 +42,6 @@ export default async function middleware(request: NextRequest) {
   response.headers.set("x-pathname", pathname);
 
   if (!isPrivateRoute(pathname)) {
-    response.headers.delete("X-Robots-Tag");
-    response.headers.set("X-Robots-Tag", "index, follow");
     return response;
   }
 

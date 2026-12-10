@@ -15,6 +15,11 @@ export async function generateMetadata(): Promise<Metadata> {
     alternates: {
       canonical: "/reserva",
     },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: { index: true, follow: true },
+    },
     openGraph: {
       title: bookingPage.metadata.title,
       description: bookingPage.metadata.description,

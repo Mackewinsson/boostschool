@@ -17,6 +17,11 @@ export async function generateMetadata(): Promise<Metadata> {
     alternates: {
       canonical: "/privacidad",
     },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: { index: true, follow: true },
+    },
   };
 }
 
