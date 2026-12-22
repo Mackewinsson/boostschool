@@ -6,13 +6,16 @@ import type {
   AnalyticsHomeworkStatus,
   TeacherAnalytics,
 } from "@/lib/teacher/analytics";
+import type { CalendarFeedUrls } from "@/lib/teacher/calendar-ics";
 import type { TeacherCalendarSession } from "@/lib/teacher/calendar-sessions";
 import { teacherPaths } from "@/lib/teacher/paths";
+import { TeacherCalendarSync } from "./teacher-calendar-sync";
 import { TeacherOverviewCalendar } from "./teacher-overview-calendar";
 
 type TeacherAnalyticsProps = {
   data: TeacherAnalytics;
   calendarSessions: TeacherCalendarSession[];
+  calendarSyncUrls?: CalendarFeedUrls | null;
   copy: StudentContent["teacher"];
   locale: Locale;
 };
@@ -49,6 +52,7 @@ function barWidth(count: number, total: number): string {
 export function TeacherAnalyticsDashboard({
   data,
   calendarSessions,
+  calendarSyncUrls,
   copy,
   locale,
 }: TeacherAnalyticsProps) {
@@ -98,6 +102,10 @@ export function TeacherAnalyticsDashboard({
         timeZone={data.timeZone}
         copy={copy}
       />
+
+      {calendarSyncUrls ? (
+        <TeacherCalendarSync urls={calendarSyncUrls} copy={copy} />
+      ) : null}
 
       <div className="admin-stats mt-8">
         {stats.map((stat) => (

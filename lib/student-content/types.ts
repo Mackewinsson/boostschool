@@ -310,6 +310,13 @@ export type StudentContent = {
     analyticsNeedsNoClass: string;
     analyticsCalendarTitle: string;
     analyticsCalendarHint: string;
+    calendarSyncToggle: string;
+    calendarSyncTitle: string;
+    calendarSyncHint: string;
+    calendarSyncGoogleButton: string;
+    calendarSyncCopyButton: string;
+    calendarSyncCopied: string;
+    calendarSyncDownloadButton: string;
   };
   mail: {
     homeworkSubject: string;

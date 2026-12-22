@@ -327,6 +327,14 @@ export const es: StudentContent = {
     analyticsCalendarTitle: "Calendario general",
     analyticsCalendarHint:
       "Todas las clases de tus alumnos. Toca una hora para abrir su ficha y cargar deberes.",
+    calendarSyncToggle: "Sincronizar con Google Calendar (.ics)",
+    calendarSyncTitle: "Añade tus clases de BB a Google Calendar",
+    calendarSyncHint:
+      "Suscríbete con tu enlace privado para ver todas tus clases actualizadas automáticamente en Google Calendar (Otros calendarios → Desde URL). No compartas este enlace.",
+    calendarSyncGoogleButton: "Añadir a Google Calendar",
+    calendarSyncCopyButton: "Copiar enlace .ics",
+    calendarSyncCopied: "Enlace copiado",
+    calendarSyncDownloadButton: "Descargar .ics",
   },
   mail: {
     homeworkSubject: "Paulina te dejó deberes",

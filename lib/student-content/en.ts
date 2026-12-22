@@ -327,6 +327,14 @@ export const en: StudentContent = {
     analyticsCalendarTitle: "All-class calendar",
     analyticsCalendarHint:
       "Every student's classes in one view. Tap a time to open their page and assign homework.",
+    calendarSyncToggle: "Sync with Google Calendar (.ics)",
+    calendarSyncTitle: "Add your BB classes to Google Calendar",
+    calendarSyncHint:
+      "Subscribe with your private link to keep all classes auto-synced inside Google Calendar (Other calendars → From URL). Keep this link private.",
+    calendarSyncGoogleButton: "Add to Google Calendar",
+    calendarSyncCopyButton: "Copy .ics link",
+    calendarSyncCopied: "Link copied",
+    calendarSyncDownloadButton: "Download .ics",
   },
   mail: {
     homeworkSubject: "Paulina assigned you homework",

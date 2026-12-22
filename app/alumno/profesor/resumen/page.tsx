@@ -2,8 +2,15 @@ import type { Metadata } from "next";
 import { TeacherAnalyticsDashboard } from "@/components/student/teacher-analytics";
 import { hasDatabaseUrl } from "@/lib/db/client";
 import { getLocaleFromCookies } from "@/lib/locale-server";
+import { canAccessTeacherRole, getAuthContext } from "@/lib/materials/auth";
+import { siteUrl } from "@/lib/site-config";
 import { getStudentContent } from "@/lib/student-content";
 import { getTeacherAnalytics } from "@/lib/teacher/analytics";
+import {
+  buildCalendarFeedUrls,
+  createCalendarFeedToken,
+  isCalendarFeedConfigured,
+} from "@/lib/teacher/calendar-ics";
 import { getTeacherCalendarSessions } from "@/lib/teacher/calendar-sessions";
 
 export const dynamic = "force-dynamic";
@@ -35,15 +42,22 @@ export default async function TeacherAnalyticsPage() {
     );
   }
 
-  const [data, calendarSessions] = await Promise.all([
+  const [data, calendarSessions, auth] = await Promise.all([
     getTeacherAnalytics(),
     getTeacherCalendarSessions(),
+    getAuthContext(),
   ]);
+
+  const calendarSyncUrls =
+    auth && canAccessTeacherRole(auth.role) && isCalendarFeedConfigured()
+      ? buildCalendarFeedUrls(siteUrl, createCalendarFeedToken(auth.userId))
+      : null;
 
   return (
     <TeacherAnalyticsDashboard
       data={data}
       calendarSessions={calendarSessions}
+      calendarSyncUrls={calendarSyncUrls}
       copy={copy}
       locale={locale}
     />

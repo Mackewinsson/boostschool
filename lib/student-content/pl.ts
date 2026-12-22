@@ -328,6 +328,14 @@ export const pl: StudentContent = {
     analyticsCalendarTitle: "Kalendarz wszystkich zajec",
     analyticsCalendarHint:
       "Wszystkie zajecia Twoich uczniów. Dotknij godziny, aby otworzyc ich profil i zadac prace domowa.",
+    calendarSyncToggle: "Synchronizuj z Kalendarzem Google (.ics)",
+    calendarSyncTitle: "Dodaj zajecia BB do Kalendarza Google",
+    calendarSyncHint:
+      "Subskrybuj prywatny link, aby automatycznie widziec wszystkie zajecia w Kalendarzu Google (Inne kalendarze → Z adresu URL). Nie udostepniaj tego linku.",
+    calendarSyncGoogleButton: "Dodaj do Kalendarza Google",
+    calendarSyncCopyButton: "Kopiuj link .ics",
+    calendarSyncCopied: "Skopiowano link",
+    calendarSyncDownloadButton: "Pobierz .ics",
   },
   mail: {
     homeworkSubject: "Paulina zadała Ci pracę",
