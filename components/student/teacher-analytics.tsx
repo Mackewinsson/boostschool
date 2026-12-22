@@ -92,6 +92,13 @@ export function TeacherAnalyticsDashboard({
       </p>
       <p className="mt-2 text-sm font-medium text-fg-soft">{weekLabel}</p>
 
+      <TeacherOverviewCalendar
+        sessions={calendarSessions}
+        locale={locale}
+        timeZone={data.timeZone}
+        copy={copy}
+      />
+
       <div className="admin-stats mt-8">
         {stats.map((stat) => (
           <div key={stat.label} className="admin-stat">
@@ -151,13 +158,6 @@ export function TeacherAnalyticsDashboard({
           </>
         )}
       </div>
-
-      <TeacherOverviewCalendar
-        sessions={calendarSessions}
-        locale={locale}
-        timeZone={data.timeZone}
-        copy={copy}
-      />
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
         <section className="admin-card admin-card--flush">
