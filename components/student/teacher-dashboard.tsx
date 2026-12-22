@@ -584,15 +584,6 @@ export function TeacherDashboard({
 
           {selectedStudentId && dashTab === "classes" ? (
             <>
-              <StudentSchedulePanel
-                key={`${selectedStudentId}-${JSON.stringify(selectedSchedule?.slots ?? [])}-${selectedSchedule?.horizonWeeks ?? "h"}-${selectedSchedule?.active ? "1" : "0"}`}
-                studentId={selectedStudentId}
-                schedule={selectedSchedule}
-                saving={busyKey === "schedule"}
-                copy={copy}
-                onSave={handleSaveSchedule}
-              />
-
               <ClassMonthCalendar
                 key={selectedStudentId}
                 sessions={sessions}
@@ -677,6 +668,15 @@ export function TeacherDashboard({
                 onSaveHomework={handleSaveHomework}
                 onStatusChange={handleStatusChange}
                 onCancelSession={handleCancelSession}
+              />
+
+              <StudentSchedulePanel
+                key={`${selectedStudentId}-${JSON.stringify(selectedSchedule?.slots ?? [])}-${selectedSchedule?.horizonWeeks ?? "h"}-${selectedSchedule?.active ? "1" : "0"}`}
+                studentId={selectedStudentId}
+                schedule={selectedSchedule}
+                saving={busyKey === "schedule"}
+                copy={copy}
+                onSave={handleSaveSchedule}
               />
             </>
           ) : null}
