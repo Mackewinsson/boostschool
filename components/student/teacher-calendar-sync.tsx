@@ -75,7 +75,9 @@ export function TeacherCalendarSync({ urls, copy }: TeacherCalendarSyncProps) {
             ) : (
               <Copy className="size-3.5" aria-hidden />
             )}
-            {copied ? copy.calendarSyncCopied : copy.calendarSyncCopyButton}
+            <span aria-live="polite">
+              {copied ? copy.calendarSyncCopied : copy.calendarSyncCopyButton}
+            </span>
           </button>
 
           <a

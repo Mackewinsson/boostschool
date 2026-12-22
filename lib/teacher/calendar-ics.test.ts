@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { afterEach, beforeEach, describe, it } from "node:test";
 import {
   buildCalendarFeedUrls,
-  buildGoogleCalendarEventUrl,
   buildTeacherIcsCalendar,
   createCalendarFeedToken,
   escapeIcsText,
@@ -131,22 +130,37 @@ describe("teacher calendar iCal integration", () => {
     assert.doesNotMatch(ics, /sess-2/);
   });
 
-  it("builds a Google Calendar quick-add template URL", () => {
-    const url = buildGoogleCalendarEventUrl(
+  it("drops CRLF-injected and non-http meetUrl values from ICS output", () => {
+    const ics = buildTeacherIcsCalendar(
+      [
+        {
+          id: "sess-crlf",
+          title: "Clase",
+          scheduledAt: "2026-12-23T16:00:00.000Z",
+          meetUrl: "https://meet.google.com/ok\r\nATTENDEE:mailto:evil@example.com",
+          canceledAt: null,
+          studentId: "stu-1",
+          studentName: "Marta",
+        },
+        {
+          id: "sess-js",
+          title: "Clase",
+          scheduledAt: "2026-12-24T16:00:00.000Z",
+          meetUrl: "javascript:alert(1)",
+          canceledAt: null,
+          studentId: "stu-1",
+          studentName: "Marta",
+        },
+      ],
       {
-        id: "sess-1",
-        title: "Clase",
-        scheduledAt: "2026-12-23T16:00:00.000Z",
-        meetUrl: "https://meet.google.com/abc-defg-hij",
-        canceledAt: null,
-        studentId: "stu-1",
-        studentName: "Marta",
+        siteUrl: "https://www.bilingualboost.online",
+        now: new Date("2026-12-22T07:00:00.000Z"),
       },
-      { siteUrl: "https://www.bilingualboost.online" },
     );
-    assert.ok(url);
-    assert.match(url, /^https:\/\/calendar\.google\.com\/calendar\/render\?/);
-    assert.match(url, /action=TEMPLATE/);
-    assert.match(url, /dates=20261223T160000Z%2F20261223T170000Z/);
+
+    assert.doesNotMatch(ics, /ATTENDEE:/i);
+    assert.doesNotMatch(ics, /javascript:/i);
+    assert.doesNotMatch(ics, /LOCATION:/i);
+    assert.match(ics, /URL:https:\/\/www\.bilingualboost\.online\/alumno\/profesor/);
   });
 });

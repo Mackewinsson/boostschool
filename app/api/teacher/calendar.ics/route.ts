@@ -53,6 +53,8 @@ export async function GET(request: Request) {
       "Content-Type": "text/calendar; charset=utf-8",
       "Content-Disposition": 'inline; filename="bilingual-boost-clases.ics"',
       "Cache-Control": "private, max-age=300",
+      "Referrer-Policy": "no-referrer",
+      "X-Robots-Tag": "noindex",
     },
   });
 }

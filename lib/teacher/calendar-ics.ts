@@ -170,13 +170,29 @@ function sessionSummary(session: TeacherIcsSession): string {
   return title || "Clase";
 }
 
+function safeHttpUrl(raw: string | null | undefined): string | null {
+  const trimmed = raw?.trim();
+  if (!trimmed || /[\r\n]/.test(trimmed)) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+      return null;
+    }
+    return parsed.href;
+  } catch {
+    return null;
+  }
+}
+
 function sessionPortalUrl(
   session: TeacherIcsSession,
   siteUrl: string | undefined,
 ): string | null {
   if (!siteUrl) return null;
   const base = siteUrl.replace(/\/+$/, "");
-  return `${base}${TEACHER_HOME_PATH}?student=${encodeURIComponent(session.studentId)}#session-${encodeURIComponent(session.id)}`;
+  return safeHttpUrl(
+    `${base}${TEACHER_HOME_PATH}?student=${encodeURIComponent(session.studentId)}#session-${encodeURIComponent(session.id)}`,
+  );
 }
 
 export function buildTeacherIcsCalendar(
@@ -213,7 +229,7 @@ export function buildTeacherIcsCalendar(
     const end = new Date(start.getTime() + durationMinutes * 60_000);
 
     const summary = sessionSummary(session);
-    const meetUrl = session.meetUrl?.trim() || null;
+    const meetUrl = safeHttpUrl(session.meetUrl);
     const portalUrl = sessionPortalUrl(session, options.siteUrl);
 
     const descriptionParts: string[] = [];
@@ -242,39 +258,4 @@ export function buildTeacherIcsCalendar(
   lines.push("END:VCALENDAR");
 
   return `${lines.map(foldIcsLine).join("\r\n")}\r\n`;
-}
-
-export function buildGoogleCalendarEventUrl(
-  session: TeacherIcsSession,
-  options: { durationMinutes?: number; siteUrl?: string } = {},
-): string | null {
-  if (session.canceledAt) return null;
-  const start = new Date(session.scheduledAt);
-  if (Number.isNaN(start.getTime())) return null;
-
-  const durationMinutes =
-    options.durationMinutes ?? DEFAULT_CLASS_DURATION_MINUTES;
-  const end = new Date(start.getTime() + durationMinutes * 60_000);
-
-  const params = new URLSearchParams({
-    action: "TEMPLATE",
-    text: sessionSummary(session),
-    dates: `${formatIcsUtc(start)}/${formatIcsUtc(end)}`,
-  });
-
-  const meetUrl = session.meetUrl?.trim() || null;
-  const portalUrl = sessionPortalUrl(session, options.siteUrl);
-  const detailsParts: string[] = [];
-  if (meetUrl) {
-    params.set("location", meetUrl);
-    detailsParts.push(`Meet: ${meetUrl}`);
-  }
-  if (portalUrl) {
-    detailsParts.push(`Ficha en BB: ${portalUrl}`);
-  }
-  if (detailsParts.length > 0) {
-    params.set("details", detailsParts.join("\n"));
-  }
-
-  return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }
